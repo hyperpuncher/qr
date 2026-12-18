@@ -51,7 +51,7 @@ jobs:
                   just build release
 
             - uses: actions/upload-artifact@v7
-              if: github.event_name == 'workflow_call'
+              if: github.ref_type == 'tag'
               with:
                   name: qr-wasm
                   path: wasm/qr.wasm
