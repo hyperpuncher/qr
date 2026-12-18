@@ -33,10 +33,10 @@ jobs:
 
             - uses: oven-sh/setup-bun@v2
 
-            - name: install just
+            - name: install dependencies
               run: |
                   sudo apt-get update
-                  sudo apt-get install -y --no-install-recommends just
+                  sudo apt-get install -y --no-install-recommends just lld
 
             - uses: laytan/setup-odin@v2
               with:
