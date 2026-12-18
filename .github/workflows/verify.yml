@@ -1,0 +1,58 @@
+name: verify
+
+on:
+    push:
+        branches:
+            - "**"
+    pull_request:
+    workflow_call:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: verify-${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    verify:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+
+            - name: validate release tag
+              if: github.ref_type == 'tag'
+              env:
+                  TAG: ${{ github.ref_name }}
+              run: |
+                  [[ $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "expected a stable vX.Y.Z tag" >&2; exit 1; }
+                  test "$TAG" = "v$(jq -r .version package.json)"
+
+            - uses: oven-sh/setup-bun@v2
+
+            - name: install just
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y --no-install-recommends just
+
+            - uses: laytan/setup-odin@v2
+              with:
+                  token: ${{ github.token }}
+                  release: dev-2026-12
+
+            - name: check, test, and build
+              run: |
+                  just check
+                  just test
+                  just test-wasm
+                  just build release
+
+            - uses: actions/upload-artifact@v7
+              if: github.event_name == 'workflow_call'
+              with:
+                  name: qr-wasm
+                  path: wasm/qr.wasm
+                  if-no-files-found: error

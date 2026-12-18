@@ -91,18 +91,18 @@ segs := [?]qr.Segment{
 ok := qr.encode_segments(segs[:], .Low, temp[:], code[:])
 ```
 
-### wasm (browser / bun / node / deno)
+### wasm / npm (browser / bun / node / deno)
 
-build a zero-import 22 kb (~9.2 kb gzipped) standalone `qr.wasm`:
+zero-import 22 kb (~9.2 kb gzipped) standalone `qr.wasm`:
 
 ```sh
-just build-wasm
+bun i @hyperpuncher/qr
 ```
 
 ```js
-import { Ecc, loadQr } from "./wasm/qr.js";
+import { Ecc, loadQr } from "@hyperpuncher/qr";
 
-const qr = await loadQr("./build/wasm/qr.wasm");
+const qr = await loadQr();
 const svg = qr.toSvg("https://www.nayuki.io/", { ecc: Ecc.Medium, border: 4 });
 ```
 
@@ -122,7 +122,7 @@ just fmt    # format with odinfmt
 just check  # type-check with strict -vet flags
 just test   # run unit and golden tests with leak tracking
 just dev        # build and run examples/demo
-just build-wasm # build freestanding build/wasm/qr.wasm
+just build-wasm # build freestanding wasm/qr.wasm
 ```
 
 ## license

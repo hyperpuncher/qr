@@ -22,14 +22,15 @@ test:
 	mkdir -p build
 	odin test . -out:build/qr-test -define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true {{vet_flags}}
 
-[arg('profile', pattern='dev|release')]
 build profile="dev":
 	mkdir -p build/{{profile}}
-	odin build examples/demo -out:build/{{profile}}/qr-demo {{ if profile == "release" { release_flags } else { "-debug" } }} {{vet_flags}}
+	odin build examples/demo -out:build/{{profile}}/qr-demo {{ if profile == "release" { release_flags } else if profile == "dev" { "-debug" } else { error("invalid profile: " + profile) } }} {{vet_flags}}
 
 build-wasm:
-	mkdir -p build/wasm
-	odin build wasm -target:freestanding_wasm32 -o:speed -disable-assert -out:build/wasm/qr.wasm {{vet_flags}}
+	odin build wasm -target:freestanding_wasm32 -o:speed -disable-assert -out:wasm/qr.wasm {{vet_flags}}
+
+test-wasm: build-wasm
+	bun -e 'import { loadQr, Ecc } from "./wasm/qr.js"; const qr = await loadQr(); const res = qr.encodeText("Hello, world!", { ecc: Ecc.Low }); const svg = qr.toSvg("Hello, world!", { ecc: Ecc.Low, border: 4 }); if (!res || res.size !== 21 || !svg || !svg.includes("M4,4h7v1h-7z")) throw new Error("wasm smoke test failed");'
 
 dev: (build "dev")
 	./build/dev/qr-demo

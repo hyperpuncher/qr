@@ -1,2 +1,3 @@
 build/
+wasm/qr.wasm
 /.agents/skills

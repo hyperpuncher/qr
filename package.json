@@ -1,0 +1,31 @@
+{
+	"name": "@hyperpuncher/qr",
+	"version": "0.1.0",
+	"description": "lightweight qr code generator for odin and wasm",
+	"keywords": [
+		"odin",
+		"qr",
+		"qr-code",
+		"qrcode",
+		"wasm"
+	],
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/hyperpuncher/qr.git"
+	},
+	"files": [
+		"wasm/qr.js",
+		"wasm/qr.d.ts",
+		"wasm/qr.wasm"
+	],
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		".": {
+			"types": "./wasm/qr.d.ts",
+			"import": "./wasm/qr.js"
+		},
+		"./qr.wasm": "./wasm/qr.wasm"
+	}
+}

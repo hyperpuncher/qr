@@ -11,7 +11,12 @@ async function instantiate(source) {
 	if (source instanceof ArrayBuffer || ArrayBuffer.isView(source)) {
 		return (await WebAssembly.instantiate(source, {})).instance;
 	}
-	const response = source instanceof Response ? source : await fetch(source);
+	const target = source ?? new URL("./qr.wasm", import.meta.url);
+	if (target instanceof URL && target.protocol === "file:") {
+		const { readFile } = await import("node:fs/promises");
+		return (await WebAssembly.instantiate(await readFile(target), {})).instance;
+	}
+	const response = target instanceof Response ? target : await fetch(target);
 	if (
 		typeof WebAssembly.instantiateStreaming === "function" &&
 		response.headers.get("content-type")?.includes("application/wasm")

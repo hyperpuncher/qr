@@ -27,6 +27,6 @@ export interface QrWasm {
 }
 
 export function loadQr(
-	wasmSource:
+	wasmSource?:
 		string | URL | Response | WebAssembly.Module | ArrayBuffer | ArrayBufferView,
 ): Promise<QrWasm>;

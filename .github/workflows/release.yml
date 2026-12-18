@@ -1,0 +1,57 @@
+name: release
+
+on:
+    push:
+        tags:
+            - "v*"
+
+permissions:
+    contents: read
+
+concurrency:
+    group: release-${{ github.ref }}
+    cancel-in-progress: false
+
+jobs:
+    verify:
+        uses: ./.github/workflows/verify.yml
+
+    release:
+        name: release
+        needs: [verify]
+        runs-on: ubuntu-slim
+        permissions:
+            actions: write
+            contents: write
+        env:
+            GH_TOKEN: ${{ github.token }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+
+            - uses: actions/download-artifact@v8
+              with:
+                  name: qr-wasm
+                  path: wasm
+
+            - uses: hyperpuncher/actions/release-notes@v1
+              id: notes
+
+            - name: publish github release
+              env:
+                  NOTES: ${{ steps.notes.outputs.path }}
+              run: |
+                  gh release create "$GITHUB_REF_NAME" \
+                    qr.odin \
+                    wasm/qr.wasm \
+                    wasm/qr.js \
+                    wasm/qr.d.ts \
+                    --verify-tag \
+                    --title "$GITHUB_REF_NAME" \
+                    --notes-file "$NOTES"
+
+            # npm trusts only npm.yml, so npm.yml must start its own run.
+            - name: dispatch npm publish
+              run: gh workflow run npm.yml --ref "$GITHUB_REF_NAME" -f tag="$GITHUB_REF_NAME"
