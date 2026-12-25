@@ -41,7 +41,7 @@ jobs:
             - uses: laytan/setup-odin@v2
               with:
                   token: ${{ github.token }}
-                  release: dev-2026-12
+                  release: dev-2026-12a
 
             - name: check, test, and build
               run: |
